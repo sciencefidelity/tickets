@@ -7,12 +7,12 @@ use axum::routing::get_service;
 use axum::{Router, routing::get};
 use serde::Deserialize;
 use tower_cookies::CookieManagerLayer;
-use tower_cookies::CookieManagerLayer;
 use tower_http::services::ServeDir;
 
 pub use self::error::{Error, Result};
 
 mod error;
+mod model;
 mod web;
 
 #[tokio::main]
