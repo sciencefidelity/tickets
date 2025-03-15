@@ -6,30 +6,15 @@ use serde_json::{Value, json};
 use serde_with::skip_serializing_none;
 use uuid::Uuid;
 
-use crate::{Error, Result, ctx::Ctx, error::ClientError};
-
-#[skip_serializing_none]
-#[derive(Serialize)]
-struct RequestLogLine {
-    uuid: String,
-    timestamp: String,
-
-    user_id: Option<u64>,
-
-    req_path: String,
-    req_method: String,
-
-    client_error_type: Option<String>,
-    error_type: Option<String>,
-    error_data: Option<Value>,
-}
+use crate::web::{self, ClientError};
+use crate::{ctx::Ctx, error::Result};
 
 pub async fn log_request(
     uuid: Uuid,
     req_method: Method,
     uri: Uri,
     ctx: Option<Ctx>,
-    service_error: Option<&Error>,
+    service_error: Option<&web::Error>,
     client_error: Option<ClientError>,
 ) -> Result<()> {
     let timestamp = SystemTime::now()
@@ -45,19 +30,28 @@ pub async fn log_request(
     let log_line = RequestLogLine {
         uuid: uuid.to_string(),
         timestamp: timestamp.to_string(),
-
         req_path: uri.to_string(),
         req_method: req_method.to_string(),
-
         user_id: ctx.map(|c| c.user_id()),
-
         client_error_type: client_error.map(|e| e.as_ref().to_string()),
-
         error_type,
         error_data,
     };
 
-    println!("    ->> log_request: \n{}", json!(log_line));
+    println!("->> REQUEST LOG LINE:\n{}", json!(log_line));
 
     Ok(())
+}
+
+#[skip_serializing_none]
+#[derive(Serialize)]
+struct RequestLogLine {
+    uuid: String,
+    timestamp: String,
+    user_id: Option<u64>,
+    req_path: String,
+    req_method: String,
+    client_error_type: Option<String>,
+    error_type: Option<String>,
+    error_data: Option<Value>,
 }

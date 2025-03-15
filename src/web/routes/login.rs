@@ -3,7 +3,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use tower_cookies::{Cookie, Cookies};
 
-use crate::{Error, Result, web};
+use crate::web::{self, Error, Result};
 
 pub fn routes() -> Router {
     Router::new().route("/api/login", post(post_login))
