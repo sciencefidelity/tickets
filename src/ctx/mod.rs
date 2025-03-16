@@ -1,6 +1,5 @@
 mod error;
-
-pub use crate::ctx::error::{Error, Result};
+pub use error::{Error, Result};
 
 #[derive(Clone, Debug)]
 pub struct Ctx {

@@ -2,10 +2,11 @@ use axum::Json;
 use axum::http::{Method, Uri};
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
+use tracing::debug;
 use uuid::Uuid;
 
 use crate::log::log_request;
-use crate::web::{self, error::Result, middleware::auth::CtxW};
+use crate::web::{self, Result, middleware::auth::CtxW};
 
 pub async fn response_map(
     ctx: Result<CtxW>,
@@ -15,7 +16,7 @@ pub async fn response_map(
 ) -> Response {
     let ctx = ctx.map(|ctx| ctx.0).ok();
 
-    println!("->> {:<12} - mw_reponse_map", "RES_MAPPER");
+    debug!("{:<12} - mw_reponse_map", "RES_MAPPER");
     let uuid = Uuid::new_v4();
 
     let web_error = res.extensions().get::<web::Error>();
@@ -31,7 +32,7 @@ pub async fn response_map(
                 }
             });
 
-            println!("->> CLIENT ERROR BODY:\n{client_error_body}");
+            debug!("CLIENT ERROR BODY:\n{client_error_body}");
 
             (*status_code, Json(client_error_body)).into_response()
         });
@@ -39,7 +40,7 @@ pub async fn response_map(
     let client_error = client_status_error.unzip().1;
     let _ = log_request(uuid, req_method, uri, ctx, web_error, client_error).await;
 
-    println!("\n");
+    debug!("\n"); // For local early development
 
     error_response.unwrap_or(res)
 }

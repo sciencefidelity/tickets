@@ -15,7 +15,7 @@
           inherit system overlays;
         };
         crw = pkgs.writeShellScriptBin "crw" ''
-          cargo watch -q -c -w src/ -x "run"
+          cargo watch -q -c -w src/ -w .cargo/ -x "run"
         '';
         cqd = pkgs.writeShellScriptBin "cqd" ''
           cargo watch -q -c -w examples/ -x "run --example quick_dev"
@@ -34,9 +34,13 @@
             })
             cqd
             crw
-          ];
+          ] ++ (if pkgs.stdenv.isLinux then [ pkgs.clang pkgs.mold-wrapped ] else [ ]);
 
           shellHook = /*bash*/ ''
+          ''
+          # enable mold linker for Linux
+          + pkgs.lib.optionalString pkgs.stdenv.isLinux /*bash*/ ''
+            export RUSTFLAGS="-C linker=clang -C link-arg=-fuse-ld=${pkgs.mold-wrapped}/bin/mold"
           '';
         };
       }

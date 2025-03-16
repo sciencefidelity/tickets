@@ -6,10 +6,18 @@ use tower_cookies::CookieManagerLayer;
 
 use tickets::web::middleware::{auth::ctx_resolver, response_map};
 use tickets::web::routes;
-use tickets::{error::Result, model::ModelManager};
+use tickets::{Result, model::ModelManager};
+use tracing::info;
+use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    tracing_subscriber::fmt()
+        .without_time() // For early local development
+        .with_target(false)
+        .with_env_filter(EnvFilter::from_default_env())
+        .init();
+
     let mm = ModelManager::new().await?;
 
     // let routes_rpc =
@@ -28,7 +36,7 @@ async fn main() -> Result<()> {
         .await
         .expect("failed to bind address");
 
-    println!("->> {:<12} - {addr}\n", "LISTENING");
+    info!("{:<12} - {addr}\n", "LISTENING");
     axum::serve(listener, routes_all.into_make_service())
         .await
         .unwrap();
