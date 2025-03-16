@@ -17,6 +17,18 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1", features = ["v4", "fast-rng"] }
 
+[dependencies.sqlx]
+version = "0.8"
+default-features = false
+features = [
+  "chrono",
+  "macros",
+  "postgres",
+  "runtime-tokio",
+  "tls-rustls",
+  "uuid",
+]
+
 [dev-dependencies]
 anyhow = "1"
 axum-server = "0.7"

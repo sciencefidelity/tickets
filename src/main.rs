@@ -3,12 +3,13 @@ use std::net::SocketAddr;
 use axum::{Router, middleware};
 use tokio::net::TcpListener;
 use tower_cookies::CookieManagerLayer;
+use tracing::info;
+use tracing_subscriber::EnvFilter;
 
+use tickets::_dev_utils;
 use tickets::web::middleware::{auth::ctx_resolver, response_map};
 use tickets::web::routes;
 use tickets::{Result, model::ModelManager};
-use tracing::info;
-use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -17,6 +18,9 @@ async fn main() -> Result<()> {
         .with_target(false)
         .with_env_filter(EnvFilter::from_default_env())
         .init();
+
+    // FOR DEV ONLY
+    _dev_utils::init_dev().await;
 
     let mm = ModelManager::new().await?;
 

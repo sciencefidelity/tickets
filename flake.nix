@@ -20,6 +20,9 @@
         cqd = pkgs.writeShellScriptBin "cqd" ''
           cargo watch -q -c -w examples/ -x "run --example quick_dev"
         '';
+        pg = pkgs.writeShellScriptBin "pg" ''
+          psql -h 192.168.1.125 -U tickets_user -p 5432 -d tickets_db
+        '';
       in
       with pkgs;
       {
@@ -28,12 +31,15 @@
             cargo-watch
             pkg-config
             openssl
+            postgresql_17_jit
+            sqlx-cli
             taplo
             (rust-bin.stable.latest.default.override {
               extensions = [ "rust-analyzer" "rust-src" ];
             })
             cqd
             crw
+            pg
           ] ++ (if pkgs.stdenv.isLinux then [ pkgs.clang pkgs.mold-wrapped ] else [ ]);
 
           shellHook = /*bash*/ ''
