@@ -2,7 +2,7 @@ use axum::routing::{MethodRouter, any_service};
 use axum::{handler::HandlerWithoutStateExt, http::StatusCode};
 use tower_http::services::ServeDir;
 
-const WEB_FOLDER: &str = "web-folder";
+const WEB_FOLDER: &str = "web";
 
 pub fn serve_dir() -> MethodRouter {
     async fn handle_404() -> (StatusCode, &'static str) {
