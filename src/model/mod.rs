@@ -1,11 +1,23 @@
 mod error;
+mod store;
+pub mod task;
+
 pub use error::{Error, Result};
+use store::{Db, new_db_pool};
 
 #[derive(Clone)]
-pub struct ModelManager {}
+pub struct ModelManager {
+    db: Db,
+}
 
 impl ModelManager {
     pub async fn new() -> Result<Self> {
-        Ok(Self {})
+        let db = new_db_pool().await?;
+
+        Ok(Self { db })
+    }
+
+    pub(in crate::model) fn db(&self) -> &Db {
+        &self.db
     }
 }

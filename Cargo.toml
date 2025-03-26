@@ -33,3 +33,4 @@ features = [
 anyhow = "1"
 axum-server = "0.7"
 httpc-test = "0.1"
+serial_test = "3"
