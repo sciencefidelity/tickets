@@ -1,18 +1,19 @@
 use std::{fs, path::PathBuf, time::Duration};
 
-use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
+use sqlx::postgres::PgPoolOptions;
+use sqlx::{Pool, Postgres};
 use tracing::info;
 
 type Db = Pool<Postgres>;
 
 const PG_DEV_POSTGRES_URL: &str = "postgres://postgres:password@192.168.1.125/postgres";
-const PG_DEV_TICKETS_URL: &str = "postgres://tickets_user:password@192.168.1.125/tickets_db";
+const PG_DEV_APP_URL: &str = "postgres://tasks_user:password@192.168.1.125/tasks_db";
 
 const SQL_RECREATE_DB: &str = "sql/dev_initial/00-recreate-db.sql";
 const SQL_DIR: &str = "sql/dev_initial";
 
 pub async fn init_dev_db() -> Result<(), Box<dyn std::error::Error>> {
-    info!("{:>12} - init_dev_db()", "FOR-DEV-ONLY");
+    info!("{:<12} - init_dev_db()", "FOR-DEV-ONLY");
 
     {
         let root_db = new_db_pool(PG_DEV_POSTGRES_URL).await?;
@@ -24,14 +25,13 @@ pub async fn init_dev_db() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
     paths.sort();
 
-    let tickets_db = new_db_pool(PG_DEV_TICKETS_URL).await?;
-
+    let tasks_db = new_db_pool(PG_DEV_APP_URL).await?;
     for path in paths {
         if let Some(path) = path.to_str() {
             let path = path.replace('\\', "/"); // for windows
 
             if path.ends_with(".sql") && path != SQL_RECREATE_DB {
-                pexec(&tickets_db, &path).await?;
+                pexec(&tasks_db, &path).await?;
             }
         }
     }
@@ -44,7 +44,6 @@ async fn pexec(db: &Db, file: &str) -> Result<(), sqlx::Error> {
 
     let content = fs::read_to_string(file)?;
 
-    // FIXME: Make the split more sql proof
     let sqls: Vec<&str> = content.split(';').collect();
 
     for sql in sqls {

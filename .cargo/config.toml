@@ -1,4 +1,4 @@
 [env]
 RUST_LOG = "tickets=debug"
 SERVICE_WEB_FOLDER = "web/"
-SERVICE_DB_URL = "postgres://tickets_user:password@192.168.1.125/tickets_db"
+SERVICE_DB_URL = "postgres://tasks_user:password@192.168.1.125/tasks_db"

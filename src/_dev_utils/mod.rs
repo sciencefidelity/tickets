@@ -3,13 +3,9 @@ mod dev_db;
 use tokio::sync::OnceCell;
 use tracing::info;
 
-use crate::{
-    ctx::Ctx,
-    model::{
-        self, ModelManager,
-        task::{Task, TaskBmc, TaskForCreate},
-    },
-};
+use crate::ctx::Ctx;
+use crate::model::task::{Task, TaskBmc, TaskForCreate};
+use crate::model::{self, ModelManager};
 
 pub async fn init_dev() {
     static INIT: OnceCell<()> = OnceCell::const_new();
@@ -48,6 +44,7 @@ pub async fn seed_tasks(ctx: &Ctx, mm: &ModelManager, titles: &[&str]) -> model:
         )
         .await?;
         let task = TaskBmc::get(ctx, mm, id).await?;
+
         tasks.push(task);
     }
 

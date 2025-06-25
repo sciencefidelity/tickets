@@ -1,3 +1,4 @@
+mod base;
 mod error;
 mod store;
 pub mod task;
@@ -17,6 +18,8 @@ impl ModelManager {
         Ok(Self { db })
     }
 
+    /// Returns the sqlx db pool reference.
+    /// (Only for the model layer)
     pub(in crate::model) fn db(&self) -> &Db {
         &self.db
     }

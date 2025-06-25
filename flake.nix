@@ -21,7 +21,7 @@
           cargo watch -q -c -w examples/ -x "run --example quick_dev"
         '';
         pg = pkgs.writeShellScriptBin "pg" ''
-          psql -h 192.168.1.125 -U tickets_user -p 5432 -d tickets_db
+          psql -h 192.168.1.125 -U tasks_user -p 5432 -d tasks_db
         '';
       in
       with pkgs;

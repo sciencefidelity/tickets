@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::{Error, Result};
+pub use self::error::{Error, Result};
 
 use crate::config;
 use sqlx::postgres::PgPoolOptions;

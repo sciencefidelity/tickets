@@ -24,8 +24,8 @@ async fn main() -> Result<()> {
 
     let mm = ModelManager::new().await?;
 
-    // let routes_rpc =
-    //     rpc::routes(mm.clone()).route_layer(middleware::from_fn(web::middleware::require_auth));
+    // let routes_rpc = rpc::routes(mm.clone())
+    //   .route_layer(middleware::from_fn(ctx_require));
 
     let routes_all = Router::new()
         .merge(routes::login::routes())
