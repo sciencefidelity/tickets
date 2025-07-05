@@ -1,17 +1,29 @@
+use std::sync::Arc;
+
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use tracing::debug;
 
 use crate::web::middleware::auth;
+use crate::{model, web};
 
 pub type Result<T> = core::result::Result<T, Error>;
 
-#[derive(Clone, Debug, Serialize, strum_macros::AsRefStr)]
+#[derive(Debug, Serialize, strum_macros::AsRefStr)]
 #[serde(tag = "type", content = "data")]
 pub enum Error {
-    LoginFail,
     CtxExt(auth::CtxExtError),
+    LoginFailPwdNotMatching { user_id: i64 },
+    LoginFailUserHasNoPwd { user_id: i64 },
+    LoginFailUsernameNotFound,
+    Model(model::Error),
+}
+
+impl From<model::Error> for Error {
+    fn from(value: model::Error) -> Self {
+        Self::Model(value)
+    }
 }
 
 impl IntoResponse for Error {
@@ -20,7 +32,7 @@ impl IntoResponse for Error {
 
         let mut response = StatusCode::INTERNAL_SERVER_ERROR.into_response();
 
-        response.extensions_mut().insert(self);
+        response.extensions_mut().insert(Arc::new(self));
 
         response
     }
@@ -36,8 +48,13 @@ impl std::error::Error for Error {}
 
 impl Error {
     pub fn client_status_and_error(&self) -> (StatusCode, ClientError) {
+        use web::Error::*;
+
         #[allow(unreachable_patterns)]
         match self {
+            LoginFailUsernameNotFound
+            | LoginFailUserHasNoPwd { .. }
+            | LoginFailPwdNotMatching { .. } => (StatusCode::FORBIDDEN, ClientError::LOGIN_FAIL),
             Self::CtxExt(_) => (StatusCode::FORBIDDEN, ClientError::NO_AUTH),
             _ => (
                 StatusCode::INTERNAL_SERVER_ERROR,

@@ -1,6 +1,7 @@
 pub mod config;
 pub use config::config;
 
+pub mod crypt;
 pub mod ctx;
 
 pub mod error;

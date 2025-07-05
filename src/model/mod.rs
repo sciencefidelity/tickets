@@ -2,6 +2,7 @@ mod base;
 mod error;
 mod store;
 pub mod task;
+pub mod user;
 
 pub use error::{Error, Result};
 use store::{Db, new_db_pool};

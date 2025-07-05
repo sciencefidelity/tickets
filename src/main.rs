@@ -28,7 +28,7 @@ async fn main() -> Result<()> {
     //   .route_layer(middleware::from_fn(ctx_require));
 
     let routes_all = Router::new()
-        .merge(routes::login::routes())
+        .merge(routes::login::routes(mm.clone()))
         // .nest("/api", routes_rpc)
         .layer(middleware::map_response(response_map))
         .layer(middleware::from_fn_with_state(mm.clone(), ctx_resolver))

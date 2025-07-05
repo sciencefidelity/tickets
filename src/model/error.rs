@@ -1,6 +1,8 @@
 use serde::Serialize;
 use serde_with::{DisplayFromStr, serde_as};
 
+use crate::crypt;
+
 use super::store;
 
 pub type Result<T> = core::result::Result<T, Error>;
@@ -8,9 +10,16 @@ pub type Result<T> = core::result::Result<T, Error>;
 #[serde_as]
 #[derive(Debug, Serialize)]
 pub enum Error {
+    Crypt(crypt::Error),
     EntityNotFound { entity: &'static str, id: i64 },
-    Store(store::Error),
     Sqlx(#[serde_as(as = "DisplayFromStr")] sqlx::Error),
+    Store(store::Error),
+}
+
+impl From<crypt::Error> for Error {
+    fn from(value: crypt::Error) -> Self {
+        Self::Crypt(value)
+    }
 }
 
 impl From<sqlx::Error> for Error {
