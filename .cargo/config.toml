@@ -1,7 +1,0 @@
-[env]
-RUST_LOG = "tickets=debug"
-SERVICE_DB_URL = "postgres://tasks_user:password@192.168.1.125/tasks_db"
-SERVICE_PWD_KEY = "hxxBuJyy7uvVFXePqvvRwofOJVgIRkt9D2MNib4HzvMHEKvZ8roi_ebtvlv-Sy4JCwlFKKTW2DQPxBEGHh2FRg"
-SERVICE_TOKEN_DURATION_SEC = "1800"
-SERVICE_TOKEN_KEY = "3U4Ut7DFPzlZ0h7m6w27M6N80PmLGl4o1iFgxn77jdQPs_mQHzSnpOh3FubltqZ1rVBV17AQMzbIKpCvoQQtFg"
-SERVICE_WEB_FOLDER = "web/"
