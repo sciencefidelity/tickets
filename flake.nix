@@ -2,54 +2,56 @@
   description = "A Rust devshell";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     rust-overlay.url = "github:oxalica/rust-overlay";
-    flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { nixpkgs, rust-overlay, flake-utils, ... }:
-    flake-utils.lib.eachDefaultSystem (system:
-      let
-        overlays = [ (import rust-overlay) ];
-        pkgs = import nixpkgs {
-          inherit system overlays;
-        };
-        crw = pkgs.writeShellScriptBin "crw" ''
-          cargo watch -q -c -w src/ -w .cargo/ -x "run"
-        '';
-        cqd = pkgs.writeShellScriptBin "cqd" ''
-          cargo watch -q -c -w examples/ -x "run --example quick_dev"
-        '';
-        pg = pkgs.writeShellScriptBin "pg" ''
-          psql -h 192.168.1.125 -U tasks_user -p 5432 -d tasks_db
-        '';
-      in
-      with pkgs;
-      {
-        devShells.default = mkShell {
-          buildInputs = [
-            cargo-watch
-            pkg-config
-            openssl
-            postgresql_17_jit
-            sqlx-cli
-            taplo
-            (rust-bin.stable.latest.default.override {
-              extensions = [ "rust-analyzer" "rust-src" ];
-            })
-            cqd
-            crw
-            pg
-          ] ++ (if pkgs.stdenv.isLinux then [ pkgs.clang pkgs.mold-wrapped ] else [ ]);
-
-          shellHook = /*bash*/ ''
-          ''
-          # enable mold linker for Linux
-          + pkgs.lib.optionalString pkgs.stdenv.isLinux /*bash*/ ''
-            export RUSTFLAGS="-C linker=clang -C link-arg=-fuse-ld=${pkgs.mold-wrapped}/bin/mold"
+  outputs = { nixpkgs, rust-overlay, ... }:
+    let
+      inherit (nixpkgs) lib;
+      forAllSystems = lib.genAttrs lib.systems.flakeExposed;
+    in
+    {
+      devShells = forAllSystems (
+        system:
+        let
+          overlays = [ (import rust-overlay) ];
+          pkgs = import nixpkgs {
+            inherit system overlays;
+          };
+          llm = pkgs.writeShellScriptBin "llm" ''
+            ${pkgs.repomix}/bin/repomix \
+              --style markdown \
+              --no-file-summary \
+              --ignore "*.lock" \
+              --output "repo.md"
           '';
-        };
-      }
-    );
-}
+          watch = pkgs.writeShellScriptBin "watch" ''
+            ${pkgs.watchexec}/bin/watchexec -e rs -r cargo run
+          '';
+        in
+        with pkgs;
+        {
+          default = mkShell {
+            buildInputs = [
+              pkg-config
+              openssl
+              postgresql_18_jit
+              sqlx-cli
+              taplo
+              (rust-bin.stable.latest.default.override {
+                extensions = [ "rust-analyzer" "rust-src" ];
+              })
 
+              # scripts
+              llm
+              watch
+            ];
+
+            # enable Mold linker for Linux
+            RUSTFLAGS = lib.optionals stdenv.hostPlatform.isLinux "-C linker=${clang}/bin/clang -C link-arg=-fuse-ld=${mold}/bin/mold";
+          };
+        }
+      );
+    };
+}
